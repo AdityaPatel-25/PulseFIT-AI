@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { attendanceApi, subscriptionApi, memberApi } from '../api/client';
 import { soundFX } from '../utils/audio';
+import AiPostureCoach from './AiPostureCoach';
+import GymOccupancyPredictor from './GymOccupancyPredictor';
 import { 
   CreditCard, ScanLine, CheckCircle2, XCircle, Clock, MapPin, 
   Calendar, Sparkles, RefreshCw, LogOut, ArrowRight, ShieldCheck, 
-  Activity, User, Zap, Award, QrCode
+  Activity, User, Zap, Award, QrCode, TrendingUp, Dumbbell
 } from 'lucide-react';
 
 export default function MemberPortal({ user }) {
   const memberId = 1; // Alex Mercer ID #1
+  const [activeTab, setActiveTab] = useState('pass'); // 'pass' | 'posture' | 'occupancy'
   const [member, setMember] = useState(null);
   const [subscription, setSubscription] = useState(null);
   const [history, setHistory] = useState([]);
@@ -149,8 +152,39 @@ export default function MemberPortal({ user }) {
         </div>
       )}
 
-      {/* Grid: Left Column Digital Pass & Tap | Right Column Subscription & History */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '24px' }}>
+      {/* Member Section Navigation Sub-Tabs */}
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', flexWrap: 'wrap' }}>
+        <button
+          onClick={() => setActiveTab('pass')}
+          className={`btn ${activeTab === 'pass' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ padding: '8px 18px', fontSize: '0.84rem', fontWeight: 700, borderRadius: 'var(--radius-full)' }}
+        >
+          <CreditCard size={15} />
+          <span>My Pass & Check-In</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('posture')}
+          className={`btn ${activeTab === 'posture' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ padding: '8px 18px', fontSize: '0.84rem', fontWeight: 700, borderRadius: 'var(--radius-full)' }}
+        >
+          <Sparkles size={15} />
+          <span>AI Workout Posture Coach</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('occupancy')}
+          className={`btn ${activeTab === 'occupancy' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ padding: '8px 18px', fontSize: '0.84rem', fontWeight: 700, borderRadius: 'var(--radius-full)' }}
+        >
+          <TrendingUp size={15} />
+          <span>Real-Time Gym Occupancy & Forecast</span>
+        </button>
+      </div>
+
+      {/* Sub-View 1: Pass & Gate & History */}
+      {activeTab === 'pass' && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '24px' }}>
         
         {/* LEFT: Digital RFID Pass + Turnstile Tap */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -380,6 +414,17 @@ export default function MemberPortal({ user }) {
         </div>
 
       </div>
+      )}
+
+      {/* Sub-View 2: AI Workout Posture Coach */}
+      {activeTab === 'posture' && (
+        <AiPostureCoach user={user} />
+      )}
+
+      {/* Sub-View 3: Real-Time Gym Occupancy & Forecast */}
+      {activeTab === 'occupancy' && (
+        <GymOccupancyPredictor user={user} />
+      )}
 
     </div>
   );

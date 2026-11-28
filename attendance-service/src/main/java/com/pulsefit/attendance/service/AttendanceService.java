@@ -66,17 +66,31 @@ public class AttendanceService {
         }
 
         // Step 3: Subscription & Member verified -> Grant Access & Log Attendance
+        String planType = subscription.getPlanType() != null ? subscription.getPlanType() : "Basic Monthly";
+        int allowedMinutes = 60;
+        String upperPlan = planType.toUpperCase();
+        if (upperPlan.contains("VIP") || upperPlan.contains("ANNUAL")) {
+            allowedMinutes = 120;
+        } else if (upperPlan.contains("PREMIUM") || upperPlan.contains("QUARTERLY")) {
+            allowedMinutes = 90;
+        } else {
+            allowedMinutes = 60;
+        }
+
         Attendance attendance = new Attendance(
                 memberId,
                 LocalDateTime.now(),
                 facilityId,
                 facilityName,
                 "GRANTED",
-                null
+                "Access verified via Subscription & Member Feign mesh (" + planType + ")"
         );
+        attendance.setPlanType(planType);
+        attendance.setAllowedDurationMinutes(allowedMinutes);
 
         Attendance saved = attendanceRepository.save(attendance);
-        log.info("Turnstile Access GRANTED for Member {} ({}) at Facility {}", member.getName(), memberId, facilityName);
+        log.info("Turnstile Access GRANTED for Member {} ({}) at Facility {} - Plan: {}, Limit: {} mins",
+                member.getName(), memberId, facilityName, planType, allowedMinutes);
 
         return TurnstileResult.accessGranted(memberId, member.getName(), facilityId, facilityName, saved.getAttendanceId());
     }
@@ -95,6 +109,19 @@ public class AttendanceService {
         }
 
         attendance.setCheckOutTime(LocalDateTime.now());
+
+        // Check if member overstayed allowed duration according to plan
+        int allowed = attendance.getAllowedDurationMinutes() != null ? attendance.getAllowedDurationMinutes() : 60;
+        if (attendance.getCheckInTime() != null) {
+            long duration = java.time.Duration.between(attendance.getCheckInTime(), attendance.getCheckOutTime()).toMinutes();
+            if (duration > allowed) {
+                long overstay = duration - allowed;
+                attendance.setDenialReason(String.format("Overstayed: +%d mins past %dm limit (%s)", overstay, allowed, attendance.getPlanType() != null ? attendance.getPlanType() : "Plan"));
+            } else {
+                attendance.setDenialReason(String.format("Session completed on time: %d mins / %dm limit", duration, allowed));
+            }
+        }
+
         Attendance updated = attendanceRepository.save(attendance);
         return AttendanceResponse.fromEntity(updated);
     }

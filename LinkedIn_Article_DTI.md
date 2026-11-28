@@ -120,6 +120,12 @@ We subjected the prototype to rigorous unit tests (JUnit 5 + Mockito) and simula
 
 ---
 
+## 🔗 Project Repository & Open Source Code
+Explore the complete source code, microservice implementations, Eureka discovery configs, and automated test suites on GitHub:  
+👉 **GitHub Repository:** [https://github.com/AdityaPatel-25/PulseFIT-AI](https://github.com/AdityaPatel-25/PulseFIT-AI)
+
+---
+
 ## 💬 Join the Conversation
 How is your organization applying **Design Thinking** to solve distributed microservices challenges? Have you transitioned legacy access control systems to **Spring Cloud**? 
 

@@ -33,6 +33,12 @@ public class Attendance {
     @Column(name = "denial_reason", length = 255)
     private String denialReason;
 
+    @Column(name = "plan_type", length = 50)
+    private String planType;
+
+    @Column(name = "allowed_duration_minutes")
+    private Integer allowedDurationMinutes = 60;
+
     public Attendance() {}
 
     public Attendance(Long memberId, LocalDateTime checkInTime, String facilityId, String facilityName, String accessStatus, String denialReason) {
@@ -106,5 +112,21 @@ public class Attendance {
 
     public void setDenialReason(String denialReason) {
         this.denialReason = denialReason;
+    }
+
+    public String getPlanType() {
+        return planType;
+    }
+
+    public void setPlanType(String planType) {
+        this.planType = planType;
+    }
+
+    public Integer getAllowedDurationMinutes() {
+        return allowedDurationMinutes;
+    }
+
+    public void setAllowedDurationMinutes(Integer allowedDurationMinutes) {
+        this.allowedDurationMinutes = allowedDurationMinutes;
     }
 }

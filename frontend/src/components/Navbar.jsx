@@ -59,7 +59,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onLogout, onOpen
           {[
             { role: 'ROLE_ADMIN', label: 'Admin Window', icon: '👑', user: 'admin', pass: 'admin123', activeColor: '#a78bfa', activeBg: 'rgba(139, 92, 246, 0.18)' },
             { role: 'ROLE_STAFF', label: 'Staff Window', icon: '🧑‍💼', user: 'staff_john', pass: 'staff123', activeColor: '#22d3ee', activeBg: 'rgba(6, 182, 212, 0.18)' },
-            { role: 'ROLE_MEMBER', label: 'Member Window', icon: '🏃', user: 'member_alex', pass: 'member123', activeColor: '#34d399', activeBg: 'rgba(16, 185, 129, 0.18)' },
+            { role: 'ROLE_MEMBER', label: 'Member Window', icon: '🏃', user: 'member_alex', pass: 'alex123', activeColor: '#34d399', activeBg: 'rgba(16, 185, 129, 0.18)' },
           ].map(r => {
             const isActive = currentRole === r.role;
             return (
