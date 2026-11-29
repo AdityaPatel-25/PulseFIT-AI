@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { memberApi } from '../api/client';
-import { Users, UserPlus, RefreshCw, CheckCircle, Ban, Mail, Phone, MapPin } from 'lucide-react';
+import { Users, UserPlus, RefreshCw, CheckCircle, Ban, Mail, Phone, MapPin, Edit2, X } from 'lucide-react';
 
 export default function MemberManagement() {
   const [members, setMembers] = useState([]);
@@ -13,6 +13,17 @@ export default function MemberManagement() {
     address: '',
     emergencyContact: ''
   });
+
+  // Edit Member State
+  const [editingMember, setEditingMember] = useState(null);
+  const [editFormData, setEditFormData] = useState({
+    name: '',
+    contact: '',
+    email: '',
+    address: '',
+    emergencyContact: ''
+  });
+
   const [message, setMessage] = useState('');
 
   const fetchMembers = async () => {
@@ -41,7 +52,32 @@ export default function MemberManagement() {
       setTimeout(() => setMessage(''), 4000);
       fetchMembers();
     } catch (err) {
-      alert(err.response?.data?.error || 'Failed to create member');
+      alert(err.response?.data?.error || err.response?.data?.message || 'Failed to create member');
+    }
+  };
+
+  const openEditModal = (member) => {
+    setEditingMember(member);
+    setEditFormData({
+      name: member.name || '',
+      contact: member.contact || '',
+      email: member.email || '',
+      address: member.address || '',
+      emergencyContact: member.emergencyContact || ''
+    });
+  };
+
+  const handleUpdateMember = async (e) => {
+    e.preventDefault();
+    if (!editingMember) return;
+    try {
+      await memberApi.update(editingMember.memberId, editFormData);
+      setEditingMember(null);
+      setMessage(`Member #${editingMember.memberId} (${editFormData.name}) updated successfully!`);
+      setTimeout(() => setMessage(''), 4000);
+      fetchMembers();
+    } catch (err) {
+      alert(err.response?.data?.error || err.response?.data?.message || 'Failed to update member');
     }
   };
 
@@ -49,6 +85,8 @@ export default function MemberManagement() {
     if (!window.confirm(`Are you sure you want to deactivate Member ID ${id}? This will revoke their turnstile entry access.`)) return;
     try {
       await memberApi.deactivate(id);
+      setMessage(`Member #${id} deactivated successfully!`);
+      setTimeout(() => setMessage(''), 4000);
       fetchMembers();
     } catch (err) {
       alert('Failed to deactivate member');
@@ -148,19 +186,31 @@ export default function MemberManagement() {
                     </span>
                   </td>
                   <td style={{ textAlign: 'right' }}>
-                    {m.status === 'ACTIVE' ? (
+                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center' }}>
                       <button
-                        onClick={() => handleDeactivate(m.memberId)}
+                        onClick={() => openEditModal(m)}
                         className="btn btn-secondary"
-                        style={{ padding: '5px 10px', fontSize: '0.74rem', color: '#f87171' }}
-                        title="Deactivate Member"
+                        style={{ padding: '5px 10px', fontSize: '0.74rem', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)' }}
+                        title="Edit Member Profile (Update)"
                       >
-                        <Ban size={13} />
-                        <span>Deactivate</span>
+                        <Edit2 size={13} />
+                        <span>Edit</span>
                       </button>
-                    ) : (
-                      <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)' }}>Deactivated</span>
-                    )}
+
+                      {m.status === 'ACTIVE' ? (
+                        <button
+                          onClick={() => handleDeactivate(m.memberId)}
+                          className="btn btn-secondary"
+                          style={{ padding: '5px 10px', fontSize: '0.74rem', color: '#f87171', borderColor: 'rgba(248, 113, 113, 0.3)' }}
+                          title="Deactivate Member"
+                        >
+                          <Ban size={13} />
+                          <span>Deactivate</span>
+                        </button>
+                      ) : (
+                        <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)' }}>Deactivated</span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -169,7 +219,7 @@ export default function MemberManagement() {
         </table>
       </div>
 
-      {/* Add Member Modal */}
+      {/* Add Member Modal (CREATE) */}
       {showAddModal && (
         <div
           style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-overlay)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}
@@ -210,6 +260,108 @@ export default function MemberManagement() {
                 </button>
                 <button type="submit" className="btn btn-primary">
                   Save Member Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Member Modal (UPDATE) */}
+      {editingMember && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-overlay)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}
+          onClick={(e) => { if (e.target === e.currentTarget) setEditingMember(null); }}
+        >
+          <div className="glass-panel animate-fade-in" style={{ width: '100%', maxWidth: '480px', padding: '28px', boxShadow: 'var(--shadow-xl)', border: '1px solid rgba(56, 189, 248, 0.4)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Edit2 size={18} color="#38bdf8" />
+                <span>Edit Member #{editingMember.memberId}</span>
+              </h3>
+              <button onClick={() => setEditingMember(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '20px' }}>
+              Update profile details persisted in MySQL: <code className="font-mono">pulsefit_member.member</code>
+            </p>
+
+            <form onSubmit={handleUpdateMember} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '5px' }}>
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="input-field"
+                  value={editFormData.name}
+                  onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                  placeholder="e.g. Alex Mercer"
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '5px' }}>
+                  Contact Phone *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="input-field"
+                  value={editFormData.contact}
+                  onChange={(e) => setEditFormData({ ...editFormData, contact: e.target.value })}
+                  placeholder="e.g. +1-555-0192"
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '5px' }}>
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  className="input-field"
+                  value={editFormData.email}
+                  onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                  placeholder="e.g. alex@pulsefit.com"
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '5px' }}>
+                  Residential Address
+                </label>
+                <input
+                  type="text"
+                  className="input-field"
+                  value={editFormData.address}
+                  onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
+                  placeholder="e.g. 742 Evergreen Terrace"
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '5px' }}>
+                  Emergency Contact
+                </label>
+                <input
+                  type="text"
+                  className="input-field"
+                  value={editFormData.emergencyContact}
+                  onChange={(e) => setEditFormData({ ...editFormData, emergencyContact: e.target.value })}
+                  placeholder="e.g. +1-555-9988"
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
+                <button type="button" onClick={() => setEditingMember(null)} className="btn btn-secondary">
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" style={{ background: '#0284c7', borderColor: '#0284c7' }}>
+                  <Edit2 size={14} />
+                  <span>Update Member Profile</span>
                 </button>
               </div>
             </form>
